@@ -1,0 +1,124 @@
+<div class="container">
+  <div class="tags-container">
+    <button type="button" class="category-pill" [class.active]="!category()" (click)="choose(null)">Tất cả sản phẩm</button>
+    @for (item of tree(); track item.name) {
+      <button type="button" class="category-pill" [class.active]="category() === item.name" (click)="choose(item.name)">{{ item.name }}</button>
+    }
+  </div>
+
+  <div class="shop-layout">
+    <aside class="filter-sidebar">
+      <div class="filter-group">
+        <h3>Danh mục sản phẩm</h3>
+        <ul class="category-tree">
+          <li [class.active]="!category()"><button type="button" (click)="choose(null)">Tất cả sản phẩm</button></li>
+          @for (item of tree(); track item.name) {
+            <li [class.active]="category() === item.name">
+              <button type="button" class="cat-label" (click)="choose(item.name)">{{ item.label }}</button>
+              <ul>
+                @for (child of item.children; track child) {
+                  <li [class.active]="category() === item.name && subcategory() === child"><button type="button" (click)="choose(item.name, child)">{{ child }}</button></li>
+                }
+              </ul>
+            </li>
+          }
+        </ul>
+      </div>
+      <div class="filter-group">
+        <h3>Khoảng giá</h3>
+        @for (range of priceRanges; track range.value) {
+          <label class="checkbox-label"><input #box type="checkbox" [checked]="selectedPrices().includes(range.value)" (change)="togglePrice(range.value, box.checked)" /> {{ range.label }}</label>
+        }
+      </div>
+      <button type="button" class="btn-clear-filters" (click)="clearFilters()">Xóa bộ lọc</button>
+    </aside>
+
+    <main id="products-section" class="products-main" #section>
+      <div class="sort-bar">
+        <span class="results-count">{{ summary() }}</span>
+        <label class="sort-select-wrapper">
+          <span>Sắp xếp: </span>
+          <select #sorter (change)="update({ sort: sorter.value === sorts[0] ? null : sorter.value })">
+            @for (item of sorts; track item) { <option [value]="item" [selected]="(sort() || sorts[0]) === item">{{ item }}</option> }
+          </select>
+        </label>
+      </div>
+
+      <div class="shop-main-grid">
+        @for (product of visible(); track product.id) {
+          <app-product-card class="fade-in" [product]="product" [isNew]="catalog.newIds().has(product.id)" />
+        } @empty {
+          <div class="empty-grid">
+            @switch (catalog.state()) {
+              @case ('loading') { <p>Đang tải sản phẩm...</p> }
+              @case ('error') { <h3>Không tải được sản phẩm</h3><p>Vui lòng kiểm tra máy chủ API rồi tải lại trang.</p> }
+              @default {
+                <span>🍞</span>
+                <h3>Không có sản phẩm phù hợp</h3>
+                <p>Bạn thử bỏ bớt bộ lọc hoặc tìm bằng từ khóa khác nhé!</p>
+              }
+            }
+          </div>
+        }
+      </div>
+
+      @if (totalPages() > 1) {
+        <div class="pagination-wrapper">
+          @if (currentPage() > 1) { <button type="button" class="page-nav-btn" aria-label="Trang trước" (click)="goTo(currentPage() - 1, section)">&laquo;</button> }
+          @for (item of pages(); track item) { <button type="button" class="page-nav-btn" [class.active]="item === currentPage()" (click)="goTo(item, section)">{{ item }}</button> }
+          @if (currentPage() < totalPages()) { <button type="button" class="page-nav-btn" aria-label="Trang sau" (click)="goTo(currentPage() + 1, section)">&raquo;</button> }
+        </div>
+      }
+    </main>
+  </div>
+
+  <section style="margin: 40px 0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05)">
+    <img src="/images/bannersale.png" alt="Khuyến mãi Bake it" style="width: 100%; height: auto; display: block" />
+  </section>
+
+  <section id="promo-section" class="promo-section">
+    <h2 class="section-title">🔥 Sản phẩm đang khuyến mãi</h2>
+    <div class="promo-mini-grid">
+      @for (product of promos(); track product.id) {
+        <div class="mini-card">
+          <a class="mini-card-link" [routerLink]="['/products', product.id]">
+            <div class="mini-card-img" [style.background-image]="background(product.img_path)" style="background-size: cover; background-position: center"></div>
+            <div class="mini-card-status" style="color: #d4591d; font-weight: 500">● Số lượng có hạn</div>
+            <h5 class="mini-card-title" [title]="product.title">{{ product.title }}</h5>
+          </a>
+          <div class="mini-card-footer">
+            <div class="mini-card-price">{{ price(product.price - 5000) }}</div>
+            <button type="button" class="mini-card-btn" (click)="buy(product)">{{ justAdded() === product.id ? 'Đã thêm ✓' : 'Mua' }}</button>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <section id="product-request-section" class="request-product-section">
+    <div class="request-card">
+      <h2>Yêu cầu bán thêm sản phẩm</h2>
+      <div class="request-divider"></div>
+      @let req = request();
+      <form #form="ngForm" (ngSubmit)="sendRequest(form)">
+        <div class="form-group">
+          <label for="req-product-name">Tên sản phẩm bạn quan tâm:</label>
+          <input id="req-product-name" name="ProductName" [(ngModel)]="req.ProductName" required placeholder="Nhập tên sản phẩm bạn muốn Bake it bán thêm..." />
+        </div>
+        <div class="form-group">
+          <label for="req-email">Địa chỉ Email của bạn:</label>
+          <input type="email" id="req-email" name="Email" [(ngModel)]="req.Email" required email placeholder="Nhập email để nhận thông báo khi có hàng..." />
+        </div>
+        <div class="form-group">
+          <label for="req-note">Yêu cầu chi tiết (Kích thước, thương hiệu, đặc tính...):</label>
+          <textarea id="req-note" name="Note" rows="3" [(ngModel)]="req.Note" placeholder="Mô tả chi tiết, đặc điểm..."></textarea>
+        </div>
+        <div class="form-checkbox">
+          <input type="checkbox" id="req-agree" name="agree" [(ngModel)]="req.agree" required />
+          <label for="req-agree">Tôi đồng ý với chính sách bảo mật của Bake it !</label>
+        </div>
+        <button type="submit" class="form-submit-btn" [disabled]="sending() || form.invalid">{{ sending() ? 'ĐANG GỬI...' : 'GỬI YÊU CẦU' }}</button>
+      </form>
+    </div>
+  </section>
+</div>

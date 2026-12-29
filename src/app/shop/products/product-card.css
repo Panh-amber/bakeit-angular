@@ -1,0 +1,36 @@
+:host { background: #fff; border-radius: 12px; border: 1px solid #E6DEC9; padding: 15px; display: flex; flex-direction: column; transition: all 0.2s; }
+.product-card-link,
+.mini-card-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+/* Thêm sắc xanh lá nhẹ khi hover */
+:host(:hover) { 
+    transform: translateY(-4px); 
+    box-shadow: 0 8px 16px rgba(56, 158, 13, 0.12);
+    border-color: #8CBA80; 
+}
+.product-card-media { position: relative; }
+.product-card-img { width: 100%; aspect-ratio: 1/1; border-radius: 8px; background-color: #faf6f3; background-size: cover; background-position: center; margin-bottom: 12px; }
+.product-card-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #A77B54;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+}
+.product-card-title { font-size: 14px; font-weight: 600; color: #33221a; line-height: 1.4; margin: 0 0 8px 0; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 40px; }
+.product-card-brand { font-size: 12px; color: #9c8476; margin-bottom: 15px; }
+.product-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+.product-card-price { color: #8C5E40; font-weight: 700; font-size: 16px; }
+.product-card-btn { width: 34px; height: 34px; background: #4a3329; color: #fff; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 18px; transition: background 0.2s; }
+.product-card-btn:hover { background: #A77B54; }
+.product-card-link { display: block; color: inherit; text-decoration: none; }
+.product-card-brand span { color: #A77B54; font-weight: 600; }
+.product-card-btn.added { background: #389e0d; }

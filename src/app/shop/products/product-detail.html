@@ -1,0 +1,97 @@
+<div class="container">
+  <button type="button" class="btn-back-previous" (click)="back()">← Quay lại</button>
+
+  @if (product(); as p) {
+    <main class="detail-main-block">
+      <div class="detail-images-gallery"><div class="main-image-box" [style.background-image]="background(p.img_path)"></div></div>
+      <div class="detail-info-box">
+        <h1 class="product-detail-title">{{ p.title }}</h1>
+        <div class="product-meta-row">
+          <span>Danh mục: <strong style="color: #a77b54">{{ p.category }}</strong></span>
+          <span class="divider-pipe">|</span>
+          <span>Tình trạng: <strong style="color: #389e0d">Còn hàng</strong></span>
+        </div>
+        <div class="product-detail-price">{{ price(p.price) }}</div>
+        <div class="product-short-desc">
+          <p><strong>{{ p.title }}</strong> là lựa chọn hoàn hảo cho những ai yêu thích làm bánh tại nhà. Thuộc nhóm <strong>{{ p.category }}</strong> - phân loại <strong>{{ p.subcategory }}</strong>, sản phẩm được Bake it! tuyển chọn kỹ lưỡng để mang lại trải nghiệm sử dụng dễ dàng, an toàn.</p>
+          <p>Giúp bạn tiết kiệm thời gian, tối ưu công đoạn chuẩn bị và tạo ra những món bánh thơm ngon, đẹp mắt hơn mỗi ngày.</p>
+        </div>
+        <div class="purchase-action-row">
+          <div class="quantity-selector">
+            <button type="button" class="qty-btn minus" aria-label="Giảm số lượng" (click)="setQuantity(quantity() - 1)">-</button>
+            <input #qty type="number" class="qty-input" min="1" aria-label="Số lượng" [value]="quantity()" (change)="setQuantity(qty.valueAsNumber); qty.value = '' + quantity()" />
+            <button type="button" class="qty-btn plus" aria-label="Tăng số lượng" (click)="setQuantity(quantity() + 1)">+</button>
+          </div>
+          <button type="button" class="btn-add-cart" (click)="add(p)">Thêm vào giỏ</button>
+          <button type="button" class="btn-buy-now" (click)="buyNow(p)">Mua ngay</button>
+        </div>
+      </div>
+    </main>
+
+    <section class="tabs-section">
+      <div class="detail-info-section description-text">
+        <h3>Đặc điểm nổi bật của sản phẩm</h3>
+        <ul>
+          <li><strong>Danh mục chính:</strong> {{ p.category }}</li>
+          <li><strong>Phân loại (Set/Loại):</strong> <span style="color: #a77b54; font-weight: bold"> {{ p.subcategory || 'Đang cập nhật' }}</span></li>
+          <li><strong>Bảo quản:</strong> Nơi khô ráo, thoáng mát hoặc theo hướng dẫn trên bao bì.</li>
+          <li><strong>Xuất xứ:</strong> Hàng chính hãng, nhập khẩu / phân phối bởi Bake it!.</li>
+        </ul>
+      </div>
+
+      <div class="detail-info-section reviews-container">
+        <h3>Đánh giá từ người mua</h3>
+        <div class="rating-summary-box">
+          <div class="rating-big-score">
+            <h2>{{ reviews().average }}</h2>
+            <div class="stars-row">{{ reviews().stars }}</div>
+            <span>({{ reviews().list.length }} đánh giá)</span>
+          </div>
+          <div class="rating-bars-list">
+            @for (bar of reviews().bars; track bar.rating) {
+              <div class="bar-item"><span>{{ bar.rating }} sao</span><div class="bar-bg"><div class="bar-fill" [style.width.%]="bar.percent"></div></div><span>{{ bar.percent }}%</span></div>
+            }
+          </div>
+        </div>
+        <div class="comments-list">
+          @for (review of reviews().list; track $index) {
+            <div class="comment-item">
+              <div class="comment-avatar">{{ review.name.charAt(0) }}</div>
+              <div class="comment-body">
+                <strong>{{ review.name }}</strong> <span class="comment-date">{{ review.date }}</span>
+                <div class="comment-stars">{{ stars(review.rating) }}</div>
+                <p>{{ review.text }}</p>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="detail-info-section faq-container">
+        <h3>Hỏi đáp về sản phẩm</h3>
+        <div class="faq-list">
+          <div class="faq-item"><strong>Q: Sản phẩm có phù hợp để làm bánh tại nhà không?</strong><p>A: Có, sản phẩm phù hợp cho cả người mới bắt đầu và người làm bánh chuyên nghiệp.</p></div>
+          <div class="faq-item"><strong>Q: Nếu vận chuyển bị hỏng thì làm thế nào?</strong><p>A: Bake it! sẽ hỗ trợ đổi/trả theo chính sách bảo hành và vận chuyển của cửa hàng.</p></div>
+        </div>
+        <form class="faq-form" (ngSubmit)="ask()">
+          <label for="faq-question">Đặt câu hỏi cho sản phẩm</label>
+          <textarea id="faq-question" name="question" rows="3" [(ngModel)]="question" placeholder="Nhập câu hỏi của bạn..."></textarea>
+          <button type="submit">Gửi câu hỏi</button>
+        </form>
+      </div>
+    </section>
+
+    <h2 class="related-title">📦 Sản phẩm liên quan bạn có thể thích</h2>
+    <div class="related-products-grid">
+      @for (item of related(); track item.id) { <app-product-card [product]="item" /> }
+    </div>
+  } @else {
+    <main class="detail-main-block" style="display: block; text-align: center">
+      @switch (catalog.state()) {
+        @case ('loading') { <p>Đang tải sản phẩm...</p> }
+        @case ('error') { <p>Không tải được sản phẩm. Vui lòng kiểm tra máy chủ API rồi tải lại trang.</p> }
+        @default { <h1 class="product-detail-title">Không tìm thấy sản phẩm</h1><a routerLink="/products" style="color: #a77b54">Xem tất cả sản phẩm</a> }
+      }
+    </main>
+  }
+</div>

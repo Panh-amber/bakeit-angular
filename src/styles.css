@@ -1,0 +1,55 @@
+@layer theme, base, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+/* Tailwind chỉ dùng cho trang đăng nhập và trang tài khoản, như bản gốc. */
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source './app/shop/login';
+@source './app/shop/account';
+
+@import '@fontsource/baloo-2/400.css';
+@import '@fontsource/baloo-2/500.css';
+@import '@fontsource/baloo-2/600.css';
+@import '@fontsource/baloo-2/700.css';
+@import '@fontsource/baloo-2/800.css';
+@import '@fortawesome/fontawesome-free/css/all.min.css';
+
+html {
+  scroll-padding-top: 200px;
+}
+
+body {
+  margin: 0;
+}
+
+/* Phần reset của Tailwind, giới hạn trong các trang có class .tw để không ảnh hưởng trang khác. */
+@layer base {
+  .tw,
+  .tw *,
+  .tw ::before,
+  .tw ::after {
+    box-sizing: border-box;
+    border: 0 solid #e5e7eb;
+  }
+
+  .tw :where(h1, h2, h3, h4, p) {
+    margin: 0;
+    font-size: inherit;
+    font-weight: inherit;
+  }
+
+  .tw :where(button, input, select, textarea) {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  .tw :where(button) {
+    cursor: pointer;
+  }
+
+  .tw :where(a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+}

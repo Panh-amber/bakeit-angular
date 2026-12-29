@@ -1,0 +1,123 @@
+<admin-section heading="Product Management" crumb="Product List" [stats]="stats()" [tabs]="tabs" [(search)]="globalSearch">
+  <div class="product-toolbar">
+    <div class="table-search">
+      <input type="search" [(ngModel)]="search" aria-label="Search product" placeholder="Search product..." />
+      <i class="fa-solid fa-magnifying-glass"></i>
+    </div>
+    <select class="product-select" [(ngModel)]="category" aria-label="Filter by category">
+      <option value="all">All categories</option>
+      @for (item of categories(); track item) { <option [value]="item">{{ item }}</option> }
+    </select>
+    <button type="button" class="secondary-btn product-action-btn" [class.active]="showFilters()" [attr.aria-expanded]="showFilters()" (click)="showFilters.set(!showFilters())"><i class="fa-solid fa-filter"></i> Filter</button>
+    <button type="button" class="secondary-btn product-action-btn" (click)="exportCsv()"><i class="fa-solid fa-download"></i> Export</button>
+    <button type="button" class="primary-btn product-action-btn" (click)="add()"><i class="fa-solid fa-plus"></i> Add Product</button>
+  </div>
+
+  <div class="product-filter-panel" [hidden]="!showFilters()">
+    <label>
+      <span>Status</span>
+      <select class="product-select" [(ngModel)]="status">
+        <option value="all">All statuses</option>
+        <option>In Stock</option>
+        <option>Low Stock</option>
+        <option>Out of Stock</option>
+      </select>
+    </label>
+    <label><span>Min stock</span><input type="number" min="0" placeholder="0" [(ngModel)]="minStock" /></label>
+    <label><span>Max stock</span><input type="number" min="0" placeholder="Any" [(ngModel)]="maxStock" /></label>
+    <label><span>Min price</span><input type="number" min="0" step="1000" placeholder="0" [(ngModel)]="minPrice" /></label>
+    <label><span>Max price</span><input type="number" min="0" step="1000" placeholder="Any" [(ngModel)]="maxPrice" /></label>
+    <label><span>Min rating</span><input type="number" min="1" max="5" step="0.5" placeholder="1" [(ngModel)]="minRating" /></label>
+    <label><span>Max rating</span><input type="number" min="1" max="5" step="0.5" placeholder="5" [(ngModel)]="maxRating" /></label>
+    <button type="button" class="secondary-btn product-action-btn" (click)="reset()"><i class="fa-solid fa-rotate-left"></i> Reset</button>
+  </div>
+
+  <div class="product-table-wrap">
+    <table class="product-table">
+      <thead>
+        <tr>
+          <th adminSort="title" [list]="this">Product</th>
+          <th adminSort="category" [list]="this">Category</th>
+          <th adminSort="stock" [list]="this">Stock</th>
+          <th adminSort="price" [list]="this">Price</th>
+          <th adminSort="status" [list]="this">Status</th>
+          <th adminSort="rating" [list]="this">Rating</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of pageRows(); track row.id) {
+          <tr>
+            <td>
+              <div class="product-cell">
+                <admin-thumb [src]="row.img_path" [label]="row.title" />
+                <div><h4>{{ row.title }}</h4><p>SKU: {{ sku(row) }}</p></div>
+              </div>
+            </td>
+            <td>{{ row.category }}</td>
+            <td>{{ row.stock }}</td>
+            <td>{{ vnd(row.price) }}</td>
+            <td><span class="product-status {{ statusClass(row) }}">{{ statusOf(row) }}</span></td>
+            <td>
+              <div class="rating-stars" [attr.aria-label]="row.rating + '/5'">
+                @for (star of stars; track star) { <i class="fa-solid fa-star" [class.filled]="star <= row.rating"></i> }
+              </div>
+            </td>
+            <td>
+              <div class="row-actions">
+                <button type="button" aria-label="Edit product" (click)="open('edit', row)"><i class="fa-regular fa-pen-to-square"></i></button>
+                <button type="button" aria-label="View product info" (click)="open('view', row)"><i class="fa-solid fa-ellipsis-vertical"></i></button>
+                <button type="button" aria-label="Delete product" (click)="removeRow(row, 'Delete this product? It will disappear from the store.')"><i class="fa-regular fa-trash-can"></i></button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr adminEmpty [state]="state()" [span]="7" noun="products"></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <admin-pager [(page)]="page" [total]="filtered().length" noun="products" />
+
+  @if (modal(); as m) {
+    <admin-modal outside [heading]="m.mode === 'add' ? 'Add Product' : m.mode === 'edit' ? 'Edit Product Info' : 'Product Info'" (closed)="close()">
+      @let row = m.row;
+      @if (m.mode === 'view') {
+        <div class="product-detail-grid">
+          <span>SKU</span><strong>{{ sku(row) }}</strong>
+          <span>Name</span><strong>{{ row.title }}</strong>
+          <span>Category</span><strong>{{ row.category }}</strong>
+          <span>Price</span><strong>{{ vnd(row.price) }}</strong>
+          <span>Stock</span><strong>{{ row.stock }}</strong>
+          <span>Status</span><strong>{{ statusOf(row) }}</strong>
+        </div>
+        <div class="product-form-actions">
+          <button type="button" class="secondary-btn" (click)="close()">Close</button>
+          <button type="button" class="primary-btn" (click)="open('edit', row)">Edit Product</button>
+        </div>
+      } @else {
+        <form class="product-form" #form="ngForm" (ngSubmit)="form.valid && save(row)">
+          <div class="form-row"><label for="title">Product name</label><input id="title" name="title" type="text" [(ngModel)]="row.title" required /></div>
+          <div class="two-columns">
+            <div class="form-row">
+              <label for="category">Category</label>
+              <select id="category" name="category" [(ngModel)]="row.category">
+                @for (item of formCategories(); track item) { <option [value]="item">{{ item }}</option> }
+              </select>
+            </div>
+            <div class="form-row"><label for="price">Price</label><input id="price" name="price" type="number" min="0" step="1000" [(ngModel)]="row.price" required /></div>
+          </div>
+          <div class="two-columns">
+            <div class="form-row"><label for="stock">Stock</label><input id="stock" name="stock" type="number" min="0" [(ngModel)]="row.stock" required /></div>
+            <div class="form-row"><label for="rating">Rating</label><input id="rating" name="rating" type="number" min="1" max="5" [(ngModel)]="row.rating" required /></div>
+          </div>
+          <div class="form-row"><label for="image">Image path</label><input id="image" name="image" type="text" [(ngModel)]="row.img_path" placeholder="assets/images/products/..." /></div>
+          <div class="product-form-actions">
+            <button type="button" class="secondary-btn" (click)="close()">Cancel</button>
+            <button type="submit" class="primary-btn">{{ m.mode === 'add' ? 'Add Product' : 'Save Changes' }}</button>
+          </div>
+        </form>
+      }
+    </admin-modal>
+  }
+</admin-section>

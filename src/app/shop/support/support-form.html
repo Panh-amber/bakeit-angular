@@ -1,0 +1,33 @@
+<main class="support-page">
+  <section class="support-hero">
+    <h1>Cần hỗ trợ</h1>
+    <p>Gửi yêu cầu hỗ trợ để Bake it! kiểm tra đơn hàng, đổi trả, hoàn tiền hoặc phản hồi vấn đề bạn đang gặp.</p>
+  </section>
+  <section class="support-content">
+    <article class="support-section">
+      <h2>Gửi yêu cầu hỗ trợ</h2>
+      <p>Thông tin càng rõ, đội ngũ Bake it! xử lý càng nhanh. Nếu liên quan đến đơn hàng, bạn có thể nhập mã đơn để tụi mình tra cứu dễ hơn.</p>
+      @let f = form();
+      <form class="support-form" #ngForm="ngForm" novalidate (ngSubmit)="submit(ngForm.valid)">
+        <div class="support-form-grid">
+          <div class="support-field"><label for="name">Họ và tên</label><input id="name" name="name" [(ngModel)]="f.CustomerName" required autocomplete="name" /></div>
+          <div class="support-field"><label for="email">Email</label><input id="email" name="email" type="email" email [(ngModel)]="f.CustomerEmail" required autocomplete="email" /></div>
+          <div class="support-field"><label for="phone">Số điện thoại</label><input id="phone" name="phone" type="tel" [(ngModel)]="f.CustomerPhone" autocomplete="tel" /></div>
+          <div class="support-field"><label for="order">Mã đơn hàng</label><input id="order" name="order" type="number" min="1" [(ngModel)]="f.OrderID" placeholder="Ví dụ: 8001" /></div>
+          <div class="support-field full">
+            <label for="type">Loại yêu cầu</label>
+            <select id="type" name="type" [(ngModel)]="f.RequestType">
+              <option value="Support">Hỗ trợ chung</option>
+              <option value="Return">Đổi trả</option>
+              <option value="Refund">Hoàn tiền</option>
+              <option value="Feedback">Góp ý / phản hồi</option>
+            </select>
+          </div>
+          <div class="support-field full"><label for="content">Nội dung cần hỗ trợ</label><textarea id="content" name="content" [(ngModel)]="f.RequestContent" required placeholder="Mô tả vấn đề bạn đang gặp, tình trạng sản phẩm hoặc thông tin cần Bake it! kiểm tra."></textarea></div>
+        </div>
+        @if (message(); as m) { <p class="support-form-message" role="status" [class.success]="m.ok" [class.error]="!m.ok">{{ m.text }}</p> }
+        <button class="support-submit-btn" type="submit" [disabled]="sending()">{{ sending() ? 'Đang gửi...' : 'Gửi yêu cầu hỗ trợ' }}</button>
+      </form>
+    </article>
+  </section>
+</main>

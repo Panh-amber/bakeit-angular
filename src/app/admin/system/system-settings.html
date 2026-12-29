@@ -1,0 +1,117 @@
+<content-topbar [(search)]="search" placeholder="Search setting, member, role..." />
+<section class="page-header"><div><h1>System Setting</h1><p>Manage team members, account information and system settings.</p></div></section>
+<section class="setting-tabs">
+  @for (item of tabs; track item.name) {
+    <button type="button" class="tab-btn" [class.active]="tab() === item.name" (click)="showTab(item.name)">{{ item.label }}</button>
+  }
+</section>
+
+@switch (tab()) {
+  @case ('team') {
+    <section class="team-card">
+      <div class="team-header">
+        <div><h2>My Teams <span>{{ members().length }} Total</span></h2><p>You can manage your team here seamlessly.</p></div>
+        <div class="team-actions">
+          <button type="button" class="secondary-btn" (click)="exportCsv()"><i class="fa-solid fa-cloud-arrow-down"></i> Export</button>
+          <button type="button" class="primary-btn" (click)="openAdd()"><i class="fa-solid fa-plus"></i> Add New User</button>
+        </div>
+      </div>
+      <table class="team-table">
+        <thead><tr><th>Full Name</th><th>Status</th><th>Join Date</th><th>Last Active</th><th>Role</th><th></th></tr></thead>
+        <tbody>
+          @for (member of visibleMembers(); track member.employeeId) {
+            <tr class="member-row" (click)="select(member)">
+              <td>
+                <div class="member-info">
+                  <img class="team-avatar" [src]="member.avatar" alt="" />
+                  <div><h4>{{ member.name }}</h4><p>{{ member.username }}</p></div>
+                </div>
+              </td>
+              <td><span class="member-status {{ member.status.toLowerCase() }}">{{ member.status }}</span></td>
+              <td>{{ member.joinDate }}</td>
+              <td>{{ member.lastActive }}</td>
+              <td>{{ member.role }}</td>
+              <td><button type="button" class="delete-btn" aria-label="Remove member" (click)="$event.stopPropagation(); remove(member)"><i class="fa-regular fa-trash-can"></i></button></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+  @case ('account') {
+    @if (account(); as a) {
+      <section class="setting-card">
+        <h2>Account Information</h2>
+        <div class="profile-layout">
+          <div class="profile-summary">
+            <img [src]="a.avatar" alt="Account Avatar" class="profile-main-avatar" />
+            <h3>{{ a.name }}</h3>
+            <p>{{ a.role }}</p>
+          </div>
+          <form (ngSubmit)="updateAccount(a)">
+            <div class="form-row"><label for="name">Full Name</label><input id="name" name="name" [(ngModel)]="a.name" /></div>
+            <div class="form-row"><label for="username">Username</label><input id="username" name="username" [(ngModel)]="a.username" /></div>
+            <div class="form-row two-columns">
+              <div><label for="status">Status - System Auto Updated</label><input id="status" name="status" [ngModel]="a.status" readonly /></div>
+              <div><label for="role">Role</label><input id="role" name="role" [(ngModel)]="a.role" /></div>
+            </div>
+            <div class="form-row two-columns">
+              <div><label for="joined">Join Date</label><input id="joined" name="joined" [(ngModel)]="a.joinDate" /></div>
+              <div><label for="active">Last Active</label><input id="active" name="active" [(ngModel)]="a.lastActive" /></div>
+            </div>
+            <button type="submit" class="primary-btn">Update Account</button>
+          </form>
+        </div>
+      </section>
+    }
+  }
+  @case ('setting') {
+    @if (form(); as s) {
+      <section class="settings-grid">
+        <div class="setting-card">
+          <h2>General Settings</h2>
+          <form (ngSubmit)="saveSettings(s)">
+            <div class="form-row"><label for="site">Website Name</label><input id="site" name="site" [(ngModel)]="s.general.websiteName" /></div>
+            <div class="form-row"><label for="description">Description</label><input id="description" name="description" [(ngModel)]="s.general.description" /></div>
+            <div class="form-row two-columns">
+              <div><label for="language">Language</label><select id="language" name="language" [(ngModel)]="s.general.language"><option>English</option><option>Vietnamese</option></select></div>
+              <div><label for="timezone">Timezone</label><select id="timezone" name="timezone" [(ngModel)]="s.general.timezone"><option>Asia/Ho_Chi_Minh</option><option>UTC</option></select></div>
+            </div>
+            <div class="form-row two-columns">
+              <div><label for="theme">Theme</label><select id="theme" name="theme" [(ngModel)]="s.general.theme"><option>Light</option><option>Dark</option></select></div>
+              <div><label for="system">System Status</label><select id="system" name="system" [(ngModel)]="s.general.status"><option>Active</option><option>Maintenance</option></select></div>
+            </div>
+            <button type="submit" class="primary-btn">Save Settings</button>
+          </form>
+        </div>
+        <div class="setting-card">
+          <h2>Notification Settings</h2>
+          <div class="toggle-row"><div><h4>Email Notification</h4><p>Receive system email alerts.</p></div><input type="checkbox" aria-label="Email Notification" [(ngModel)]="s.notifications.email" /></div>
+          <div class="toggle-row"><div><h4>Order Notification</h4><p>Alert when new order appears.</p></div><input type="checkbox" aria-label="Order Notification" [(ngModel)]="s.notifications.order" /></div>
+          <div class="toggle-row"><div><h4>Review Notification</h4><p>Alert when new review is submitted.</p></div><input type="checkbox" aria-label="Review Notification" [(ngModel)]="s.notifications.review" /></div>
+          <div class="toggle-row"><div><h4>Login Alert</h4><p>Warn admin about suspicious login.</p></div><input type="checkbox" aria-label="Login Alert" [(ngModel)]="s.notifications.loginAlert" /></div>
+        </div>
+      </section>
+    }
+  }
+}
+
+@if (newMember(); as draft) {
+  <div class="modal-overlay show-modal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Add New User">
+      <div class="modal-header"><h2>Add New User</h2><button type="button" class="close-btn" aria-label="Close" (click)="newMember.set(null)"><i class="fa-solid fa-xmark"></i></button></div>
+      <form #form="ngForm" (ngSubmit)="form.valid && addMember(draft)">
+        <div class="form-row"><label for="newName">Full Name</label><input id="newName" name="name" [(ngModel)]="draft.name" required /></div>
+        <div class="form-row"><label for="newUsername">Username</label><input id="newUsername" name="username" [(ngModel)]="draft.username" required /></div>
+        <div class="form-row two-columns">
+          <div><label for="newStatus">Status</label><select id="newStatus" name="status" [(ngModel)]="draft.status"><option>Online</option><option>Offline</option><option>Banned</option></select></div>
+          <div><label for="newRole">Role</label><select id="newRole" name="role" [(ngModel)]="draft.role"><option>Store Manager</option><option>Sales Staff</option><option>Cashier</option><option>Baker</option></select></div>
+        </div>
+        <div class="setting-actions">
+          <button type="button" class="secondary-btn" (click)="newMember.set(null)">Cancel</button>
+          <button type="submit" class="primary-btn">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,177 @@
+:host {
+    display: flow-root;
+            margin: 0;
+            background: #FFFDF8;
+            color: #4A3329;
+            font-family: 'Baloo 2', cursive;
+        }
+
+        .support-page {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 56px 24px 72px;
+        }
+
+        .support-hero {
+            margin-bottom: 28px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #E6DEC9;
+        }
+
+        .support-hero h1 {
+            margin: 0 0 10px;
+            color: #5C3D2E;
+            font-size: 38px;
+            line-height: 1.2;
+        }
+
+        .support-hero p {
+            margin: 0;
+            color: #7A6655;
+            font-size: 17px;
+            line-height: 1.6;
+        }
+
+        .support-content {
+            display: grid;
+            gap: 22px;
+        }
+
+        .support-section {
+            background: #FFFFFF;
+            border: 1px solid #E6DEC9;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(92, 61, 46, 0.06);
+        }
+
+        .support-section h2 {
+            margin: 0 0 12px;
+            color: #6B442F;
+            font-size: 24px;
+        }
+
+        .support-section p {
+            color: #6E5A4B;
+            font-size: 16px;
+            line-height: 1.7;
+            margin: 0 0 10px;
+        }
+
+        .support-form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .support-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .support-field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .support-field.full {
+            grid-column: 1 / -1;
+        }
+
+        .support-field label {
+            color: #5C3D2E;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .support-field input,
+        .support-field select,
+        .support-field textarea {
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid #E1D6BF;
+            border-radius: 10px;
+            background: #FFFDF8;
+            color: #4A3329;
+            font-family: inherit;
+            font-size: 15px;
+            padding: 11px 12px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .support-field textarea {
+            min-height: 140px;
+            resize: vertical;
+        }
+
+        .support-field input:focus,
+        .support-field select:focus,
+        .support-field textarea:focus {
+            border-color: #B9855B;
+            box-shadow: 0 0 0 3px rgba(185, 133, 91, 0.16);
+        }
+
+        .support-submit-btn {
+            justify-self: start;
+            border: 0;
+            border-radius: 999px;
+            background: #7A4E32;
+            color: #FFFFFF;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 700;
+            padding: 12px 22px;
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .support-submit-btn:hover {
+            background: #5C3D2E;
+            transform: translateY(-1px);
+        }
+
+        .support-submit-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.65;
+            transform: none;
+        }
+
+        .support-form-message {
+            display: none;
+            border-radius: 10px;
+            font-weight: 700;
+            margin: 0;
+            padding: 10px 12px;
+        }
+
+        .support-form-message.success {
+            display: block;
+            background: #EEF9F0;
+            color: #28723E;
+            border: 1px solid #BFE5C8;
+        }
+
+        .support-form-message.error {
+            display: block;
+            background: #FFF1EE;
+            color: #A33D2D;
+            border: 1px solid #F0C1B7;
+        }
+
+        @media (max-width: 640px) {
+            .support-page {
+                padding: 36px 16px 56px;
+            }
+
+            .support-hero h1 {
+                font-size: 30px;
+            }
+
+            .support-form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+.support-section li{color:#6E5A4B;font-size:16px;line-height:1.7}
+.support-section ul{margin:0;padding-left:22px}

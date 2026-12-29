@@ -1,0 +1,83 @@
+<div class="container">
+  <h1 class="page-title">Thanh Toán Đơn Hàng</h1>
+  <div class="checkout-layout">
+    <div class="checkout-main-section">
+      @let r = receiver();
+      <section class="checkout-card">
+        <h3 class="card-title">📦 Thông tin nhận hàng</h3>
+        <div class="form-group-row">
+          <div class="form-group"><label for="fullname">Họ và tên <span class="required">*</span></label><input id="fullname" [(ngModel)]="r.fullname" autocomplete="name" placeholder="Nhập họ và tên người nhận" /></div>
+          <div class="form-group"><label for="phone">Số điện thoại <span class="required">*</span></label><input id="phone" type="tel" [(ngModel)]="r.phone" autocomplete="tel" placeholder="Nhập số điện thoại" /></div>
+        </div>
+        <div class="form-group"><label for="email">Email (Không bắt buộc)</label><input id="email" type="email" [(ngModel)]="r.email" autocomplete="email" placeholder="viethung&#64;example.com" /></div>
+        <div class="form-group"><label for="address">Địa chỉ cụ thể <span class="required">*</span></label><input id="address" [(ngModel)]="r.address" autocomplete="street-address" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." /></div>
+        <div class="form-group"><label for="notes">Ghi chú đơn hàng</label><textarea id="notes" rows="3" [(ngModel)]="r.notes" placeholder="Ví dụ: Giao giờ hành chính, gọi trước khi giao..."></textarea></div>
+      </section>
+
+      <section class="checkout-card">
+        <h3 class="card-title">💳 Phương thức thanh toán</h3>
+        <div class="payment-methods-list">
+          @for (item of methods; track item.value) {
+            <label class="payment-method-item">
+              <input type="radio" name="payment" [value]="item.value" [(ngModel)]="method" />
+              <div class="method-details"><span class="method-name">{{ item.label }}</span></div>
+            </label>
+          }
+        </div>
+        @if (method() !== 'COD') {
+          <div class="qr-zone">
+            <p>{{ qr().text }}</p>
+            <div class="qr-wrapper"><img [src]="qr().src" alt="Mã QR thanh toán" /></div>
+            <p class="qr-sub-text">Sau khi chuyển khoản hoàn tất, hãy nhấn nút "Xác Nhận Đặt Hàng".</p>
+          </div>
+        }
+      </section>
+    </div>
+
+    <aside class="checkout-sidebar">
+      <div class="summary-card">
+        <h3>Đơn hàng của bạn</h3>
+        <div class="summary-divider"></div>
+        <div class="checkout-mini-products">
+          @for (line of cart.selectedLines(); track line.id) {
+            <div class="checkout-mini-product">
+              <div class="checkout-mini-img" [style.background-image]="background(line.img_path)"></div>
+              <div class="checkout-mini-info"><div class="checkout-mini-name">{{ line.title }}</div><div class="checkout-mini-meta">{{ line.qty }} × {{ price(line.price) }}</div></div>
+              <div class="checkout-mini-subtotal">{{ price(line.subtotal) }}</div>
+            </div>
+          } @empty {
+            <div style="color: #9c8476; padding: 8px 0">{{ catalog.state() === 'loading' ? 'Đang tải...' : 'Chưa có sản phẩm nào được chọn.' }}</div>
+          }
+        </div>
+        <div class="checkout-coupon-box">
+          <form class="coupon-input-group" (ngSubmit)="applyCoupon()">
+            <input name="coupon" aria-label="Mã giảm giá" [(ngModel)]="couponInput" placeholder="Nhập mã giảm giá (VD: BAKEIT10)" />
+            <button type="submit">Áp dụng</button>
+          </form>
+          @if (couponMessage(); as message) { <div class="coupon-msg" [class.success]="message.ok" [class.error]="!message.ok">{{ message.text }}</div> }
+        </div>
+        <div class="summary-divider"></div>
+        <div class="summary-row"><span>Tạm tính:</span><span class="summary-value">{{ price(cart.selectedTotal()) }}</span></div>
+        @if (discount()) { <div class="summary-row"><span>Giảm giá:</span><span class="summary-value" style="color: #ff4d4f">-{{ price(discount()) }}</span></div> }
+        <div class="summary-row"><span>Phí vận chuyển:</span><span class="summary-value" style="color: #389e0d">Miễn phí</span></div>
+        <div class="summary-total-block"><div class="total-label">Tổng cộng:</div><div class="total-price-value">{{ price(total()) }}</div></div>
+        @if (error()) { <div class="coupon-msg error" role="alert">{{ error() }}</div> }
+        <button type="button" class="btn-proceed-checkout" [disabled]="saving() || !cart.selectedLines().length" (click)="submit()">
+          {{ saving() ? 'ĐANG LƯU ĐƠN HÀNG...' : cart.selectedLines().length ? 'XÁC NHẬN ĐẶT HÀNG' : cart.count() ? 'CHƯA CHỌN SẢN PHẨM' : 'GIỎ HÀNG ĐANG TRỐNG' }}
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+@if (placed(); as order) {
+  <div class="modal-overlay show">
+    <div class="success-modal" role="dialog" aria-modal="true" aria-label="Đặt hàng thành công">
+      <div class="success-icon">✓</div>
+      <h2>Đặt Hàng Thành Công!</h2>
+      <p>{{ order.method === 'COD' ? 'Đơn hàng của bạn sẽ được ship COD và thanh toán khi nhận hàng.' : 'Hệ thống đã ghi nhận khoản thanh toán trực tuyến của bạn.' }}</p>
+      <div class="order-code-box"><span class="code-label">MÃ ĐƠN HÀNG CỦA BẠN</span><span class="code-value">{{ order.code }}</span></div>
+      <button type="button" class="btn-proceed-checkout" (click)="finish()">Tiếp tục mua sắm</button>
+    </div>
+  </div>
+}

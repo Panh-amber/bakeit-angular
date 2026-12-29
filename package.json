@@ -1,0 +1,40 @@
+{
+  "name": "bakeit",
+  "version": "1.0.0",
+  "scripts": {
+    "ng": "ng",
+    "start": "concurrently -k -n api,web \"npm run api\" \"ng serve --proxy-config proxy.conf.json\"",
+    "api": "node server/server.js",
+    "build": "ng build",
+    "serve": "ng build && node server/server.js",
+    "test": "ng test"
+  },
+  "private": true,
+  "packageManager": "npm@11.19.0",
+  "dependencies": {
+    "@angular/common": "^22.1.0",
+    "@angular/compiler": "^22.1.0",
+    "@angular/core": "^22.1.0",
+    "@angular/forms": "^22.1.0",
+    "@angular/platform-browser": "^22.1.0",
+    "@angular/router": "^22.1.0",
+    "@fontsource/baloo-2": "^6.0.1",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.1.7",
+    "@angular/cli": "^22.1.7",
+    "@angular/compiler-cli": "^22.1.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "concurrently": "^10.1.0",
+    "jsdom": "^28.0.0",
+    "prettier": "^3.8.1",
+    "sass": "^1.108.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.2",
+    "vitest": "^4.0.8"
+  },
+  "description": "Bake it! – website bán nguyên liệu và dụng cụ làm bánh (Angular)"
+}

@@ -1,0 +1,65 @@
+<div class="container">
+  <h1 class="page-title">Giỏ Hàng Của Bạn</h1>
+
+  @if (cart.count() && catalog.state() === 'loading') {
+    <p>Đang tải giỏ hàng...</p>
+  } @else if (catalog.state() === 'error') {
+    <p>Không tải được sản phẩm trong giỏ. Vui lòng kiểm tra máy chủ API rồi tải lại trang.</p>
+  } @else if (!cart.lines().length) {
+    <div class="cart-empty-state">
+      <p>🛒 Giỏ hàng của bạn đang trống.</p>
+      <a class="btn-continue-shopping" routerLink="/products">← Tiếp tục mua sắm</a>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <main class="cart-items-section">
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th class="col-select"><input #all type="checkbox" class="cart-select-checkbox" aria-label="Chọn tất cả sản phẩm" [checked]="allSelected()" [indeterminate]="someSelected()" (change)="selectAll(all.checked)" /></th>
+              <th colspan="2">Sản phẩm</th>
+              <th>Giá tiền</th>
+              <th>Số lượng</th>
+              <th>Tổng số</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of cart.lines(); track line.id) {
+              <tr class="cart-table-row">
+                <td class="col-select"><input #pick type="checkbox" class="cart-select-checkbox" [attr.aria-label]="'Chọn ' + line.title" [checked]="cart.isSelected(line.id)" (change)="cart.toggle(line.id, pick.checked)" /></td>
+                <td class="col-img"><div class="cart-prod-img" [style.background-image]="background(line.img_path)"></div></td>
+                <td class="col-name"><h4 class="cart-prod-name">{{ line.title }}</h4><span class="cart-prod-brand">Danh mục: {{ line.category }}</span></td>
+                <td class="col-price">{{ price(line.price) }}</td>
+                <td class="col-qty">
+                  <div class="cart-qty-box">
+                    <button type="button" class="cart-qty-btn minus" aria-label="Giảm số lượng" (click)="cart.setQty(line.id, line.qty - 1)">-</button>
+                    <input #qty type="number" class="cart-qty-input" min="1" aria-label="Số lượng" [value]="line.qty" (change)="setQuantity(line.id, qty)" />
+                    <button type="button" class="cart-qty-btn plus" aria-label="Tăng số lượng" (click)="cart.setQty(line.id, line.qty + 1)">+</button>
+                  </div>
+                </td>
+                <td class="col-subtotal">{{ price(line.subtotal) }}</td>
+                <td class="col-remove"><button type="button" class="btn-remove-item" title="Xóa mặt hàng này" (click)="cart.remove(line.id)">×</button></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <div class="cart-back-actions">
+          <a class="btn-continue-shopping" routerLink="/products">← Tiếp tục mua sắm</a>
+          <button type="button" class="btn-delete-selected" [disabled]="!selectedCount()" (click)="deleteSelected()">Xóa sản phẩm đã chọn</button>
+        </div>
+      </main>
+
+      <aside class="cart-summary-section">
+        <div class="summary-card">
+          <h3>Tóm tắt đơn hàng</h3>
+          <div class="summary-divider"></div>
+          <div class="summary-row"><span>Tạm tính ({{ selectedCount() }} sản phẩm đã chọn):</span><span class="summary-value">{{ price(cart.selectedTotal()) }}</span></div>
+          <div class="summary-row"><span>Phí vận chuyển:</span><span class="summary-value" style="color: #389e0d">Miễn phí</span></div>
+          <div class="summary-total-block"><div class="total-label">Tổng thanh toán:</div><div class="total-price-value">{{ price(cart.selectedTotal()) }}</div></div>
+          <button type="button" class="btn-proceed-checkout" [disabled]="!selectedCount()" (click)="checkout()">{{ selectedCount() ? 'TIẾN HÀNH THANH TOÁN' : 'CHỌN SẢN PHẨM ĐỂ THANH TOÁN' }}</button>
+        </div>
+      </aside>
+    </div>
+  }
+</div>

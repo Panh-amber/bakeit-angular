@@ -1,0 +1,80 @@
+    <main class="site-main">
+    <!-- Banner Intro About Us -->
+    <section class="about-hero">
+        <img src="/images/banneraboutus.png" alt="Banner về chúng tôi của Bake it!">
+        <div class="about-hero-text">
+            <span class="section-tag">Về chúng tôi</span>
+            <h1 class="hero-title" style="color: #5C3D2E;">Câu chuyện của Bake it!</h1>
+            <p class="about-hero-desc">
+                Khởi nguồn từ một căn bếp nhỏ ngập tràn hương bơ và vanilla, Bake it! ra đời với mong ước mang đến những nguyên liệu làm bánh tinh túy nhất cho những tâm hồn đam mê sáng tạo ngọt ngào.
+            </p>
+        </div>
+    </section>
+
+    <!-- Khối kể chuyện Hành trình -->
+    <section class="about-story-grid">
+        <div class="story-image-placeholder">
+            <img src="/images/banneraboutus2.png" alt="Banner About Us" style="width: 100%; height: 100%; object-fit: cover; border-radius: 16px; display: block;">
+        </div>
+        <div class="story-text">
+            <span class="section-tag">Khởi nguồn</span>
+            <h2 class="section-title">Hành trình lan tỏa niềm vui</h2>
+            <p>
+                Chúng tôi tin rằng mỗi chiếc bánh ra lò không chỉ là một món ăn, mà còn là một tác phẩm nghệ thuật đong đầy tình cảm của người thợ. Dù bạn là một bếp trưởng chuyên nghiệp hay chỉ mới chập chững cầm phới lồng, Bake it! luôn ở đây để đồng hành cùng bạn trên từng chặng đường.
+            </p>
+            <p>
+                Mọi nguyên liệu, dụng cụ trên kệ hàng của Bake it! đều được đích thân đội ngũ tuyển chọn khắt khe. Chúng tôi cam kết độ tươi mới, an toàn và nguồn gốc minh bạch, để mẻ bánh của bạn luôn nở bung hoàn hảo nhất.
+            </p>
+            <a class="btn-primary" style="margin-top: 24px; display: inline-block; text-decoration: none;" routerLink="/products">Ghé thăm cửa hàng</a>
+        </div>
+    </section>
+
+    <!-- Khối Giá trị cốt lõi (Tận dụng lại class grid-three-columns và feature-card từ trang chủ) -->
+    <section class="core-values-section">
+        <div class="section-intro">
+            <span class="section-tag">Cam kết</span>
+            <h2 class="section-title">Giá trị cốt lõi</h2>
+        </div>
+
+        <div class="grid-three-columns">
+            <div class="feature-card card-brown">
+                <img src="/images/mascot1.png" alt="Mascot 1" class="feature-mascot">
+                <h4 class="card-title">Chất lượng hàng đầu</h4>
+                <p class="card-desc">Cung cấp nguyên liệu nguyên bản, không pha lẫn tạp chất, giúp bánh giữ trọn hương vị tự nhiên nhất.</p>
+            </div>
+
+            <div class="feature-card card-blue">
+                <img src="/images/mascot2.png" alt="Mascot 2" class="feature-mascot">
+                <h4 class="card-title">Đam mê & Tận tâm</h4>
+                <p class="card-desc">Luôn sẵn sàng tư vấn nhiệt tình, chia sẻ bí quyết và hàng ngàn công thức làm bánh hoàn toàn miễn phí.</p>
+            </div>
+
+            <div class="feature-card card-beige">
+                <img src="/images/mascot3.png" alt="Mascot 3" class="feature-mascot">
+                <h4 class="card-title">Cộng đồng gắn kết</h4>
+                <p class="card-desc">Xây dựng một sân chơi giao lưu, học hỏi và truyền cảm hứng cho những trái tim trót yêu hương vị ngọt ngào.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq-section">
+        <div class="section-intro">
+            <span class="section-tag">Hỏi đáp</span>
+            <h2 class="section-title">Câu hỏi thường gặp</h2>
+            <p class="about-hero-desc" style="margin-top: 12px;">Một vài câu hỏi mà nhiều bạn thường đặt trước khi bắt đầu khám phá thế giới làm bánh cùng Bake it!.</p>
+        </div>
+
+        <div class="faq-list">
+            @for (faq of faqs; track faq.question) {
+                <div class="faq-item" [class.active]="open() === $index" (mouseenter)="open.set($index)" (mouseleave)="open.set(-1)">
+                    <button class="faq-question-btn" type="button" [attr.aria-expanded]="open() === $index" (focus)="open.set($index)" (blur)="open.set(-1)">
+                        <span>{{ faq.question }}</span>
+                        <span class="faq-icon">+</span>
+                    </button>
+                    <div class="faq-answer-panel"><p>{{ faq.answer }}</p></div>
+                </div>
+            }
+        </div>
+    </section>
+
+</main>

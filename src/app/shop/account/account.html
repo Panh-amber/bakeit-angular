@@ -1,0 +1,202 @@
+<div class="tw bg-[#FDFBF7] font-sans antialiased text-stone-800">
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 grid grid-cols-1 md:grid-cols-4 gap-6">
+    <aside class="md:col-span-1 space-y-4">
+      <div class="bg-[#5a2d16] rounded-xl p-6 text-center text-white shadow-sm flex flex-col items-center justify-center min-h-[180px]">
+        <div class="w-20 h-20 bg-[#ccb186] text-[#5a2d16] rounded-full flex items-center justify-center mb-3 shadow-md border-2 border-[#ccb186] text-3xl font-bold">{{ (account()?.FullName || 'B').charAt(0).toUpperCase() }}</div>
+        <div class="text-sm font-semibold tracking-wide text-[#ccb186]">{{ username() }}</div>
+        @if (account()) {
+          <button type="button" class="mt-3 text-[11px] text-white/70 hover:text-white underline" (click)="logout()"><i class="fa-solid fa-arrow-right-from-bracket mr-1"></i>Đăng xuất</button>
+        }
+      </div>
+      <nav class="bg-white rounded-xl shadow-sm border border-stone-200/60 overflow-hidden">
+        @for (item of visibleTabs(); track item.name) {
+          @let active = current() === item.name;
+          <button type="button" class="w-full flex items-center justify-between p-4 transition" [class]="active ? 'bg-[#f0f5f8] border-l-4 border-[#82aac4] text-stone-800 font-semibold' : 'text-stone-600 hover:bg-[#FDFBF7]'" (click)="show(item.name)">
+            <span class="flex items-center space-x-3">
+              <span class="w-5 h-5 rounded-sm flex items-center justify-center" [class]="active ? 'bg-[#82aac4]/20 text-[#82aac4]' : 'bg-stone-100 text-stone-400'"><i class="fa-solid text-xs {{ item.icon }}"></i></span>
+              <span>{{ item.label }}</span>
+            </span>
+            <i class="fa-solid fa-caret-right" [class]="active ? 'text-[#82aac4]' : 'text-stone-300'"></i>
+          </button>
+        }
+      </nav>
+    </aside>
+
+    <div class="md:col-span-3">
+      @switch (current()) {
+        @case ('profile') {
+          @let p = profile();
+          <section class="space-y-6 tab-content">
+            <div>
+              <h2 class="text-xl font-bold text-[#5a2d16] flex items-center"><i class="fa-solid fa-address-card mr-2 text-sm text-[#82aac4]"></i> Hồ sơ cá nhân của bạn</h2>
+              <p class="text-xs text-stone-400 mt-1">Cập nhật thông tin tài khoản chính xác để việc nhận hàng Bake it! diễn ra tốt nhất.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-stone-200/60 shadow-sm p-6">
+              <form class="space-y-4" (ngSubmit)="saveProfile()">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div><label for="fullName" class="block text-xs font-semibold text-stone-700 mb-1">Họ và tên</label><input id="fullName" name="fullName" [(ngModel)]="p.FullName" required [class]="input" /></div>
+                  <div><label for="username" class="block text-xs font-semibold text-stone-700 mb-1">Tên đăng nhập (Username)</label><input id="username" [value]="username()" readonly [class]="readonlyInput" /></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div><label for="email" class="block text-xs font-semibold text-stone-700 mb-1">Địa chỉ Email</label><input id="email" [value]="account()?.Email" readonly [class]="readonlyInput" /></div>
+                  <div><label for="phone" class="block text-xs font-semibold text-stone-700 mb-1">Số điện thoại liên lạc</label><input id="phone" name="phone" [(ngModel)]="p.Phone" [class]="input" /></div>
+                </div>
+                <div><label for="address" class="block text-xs font-semibold text-stone-700 mb-1">Địa chỉ giao hàng mặc định</label><input id="address" name="address" [(ngModel)]="p.Address" [class]="input" /></div>
+                <div class="flex justify-end pt-2"><button type="submit" class="bg-[#5a2d16] hover:bg-[#3d1e0e] text-white text-xs font-semibold px-5 py-2.5 rounded-xl transition shadow-sm">Lưu thông tin thay đổi</button></div>
+              </form>
+            </div>
+          </section>
+        }
+        @case ('orders') {
+          <section class="space-y-6 tab-content">
+            <div>
+              <h2 class="text-xl font-bold text-[#5a2d16] flex items-center"><i class="fa-solid mr-2 text-sm text-[#82aac4]" [class.fa-box-open]="account()" [class.fa-magnifying-glass]="!account()"></i> {{ account() ? 'Đơn hàng của tôi' : 'Tra cứu đơn hàng' }}</h2>
+              <p class="text-xs text-stone-400 mt-1">{{ account() ? 'Theo dõi tiến trình đơn đặt hàng dụng cụ làm bánh gần đây của bạn.' : 'Nhập mã đơn hàng và SĐT hoặc email đã dùng khi đặt hàng để xem thông tin đơn.' }}</p>
+            </div>
+            @if (!account()) {
+              @let l = lookup();
+              <div class="bg-white rounded-2xl border border-stone-200/60 shadow-sm p-6">
+                <form class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-3 items-end" (ngSubmit)="findOrder()">
+                  <div><label for="code" class="block text-xs font-semibold text-stone-700 mb-1">Mã đơn hàng</label><input id="code" name="code" [(ngModel)]="l.code" placeholder="VD: BK-123456" [class]="input" /></div>
+                  <div><label for="contact" class="block text-xs font-semibold text-stone-700 mb-1">SĐT hoặc Email đặt hàng</label><input id="contact" name="contact" [(ngModel)]="l.contact" placeholder="Nhập SĐT hoặc email" [class]="input" /></div>
+                  <button type="submit" class="bg-[#5a2d16] hover:bg-[#3d1e0e] text-white text-xs font-semibold px-5 py-3 rounded-xl transition shadow-sm whitespace-nowrap">Tra cứu</button>
+                </form>
+              </div>
+            }
+            <div class="bg-white rounded-2xl border border-stone-200/60 shadow-sm overflow-x-auto">
+              <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr class="bg-stone-50 text-stone-600 border-b border-stone-100 font-semibold">
+                    <th class="p-4">Mã đơn hàng</th><th class="p-4">Thời gian</th><th class="p-4">Sản phẩm</th><th class="p-4 text-right">Tổng tiền</th><th class="p-4 text-center">Trạng thái</th><th class="p-4 text-center">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-stone-100 text-stone-700">
+                  @for (order of orders(); track order.OrderID) {
+                    @let status = statusOf(order);
+                    <tr>
+                      <td class="p-4 font-bold text-[#5a2d16]">{{ codeOf(order) }}</td>
+                      <td class="p-4 text-xs text-stone-400">{{ time(order) }}</td>
+                      <td class="p-4 font-medium">@for (item of order.OrderItems; track item.OrderItemID) { {{ item.ProductName }} x{{ item.Quantity }}{{ $last ? '' : ', ' }} }</td>
+                      <td class="p-4 text-right font-semibold text-[#D96B43]">{{ price(order.Payment.PaymentAmount) }}</td>
+                      <td class="p-4 text-center"><span class="text-xs px-2 py-0.5 rounded-full font-medium whitespace-nowrap" [class]="status.css">{{ status.text }}</span></td>
+                      <td class="p-4 text-center">
+                        @if (canCancel(order)) { <button type="button" class="btn-cancel-order whitespace-nowrap" (click)="askCancel(order)">Hủy đơn</button> }
+                        @else { <button type="button" class="order-action-disabled whitespace-nowrap" disabled>{{ order.OrderStatus === 'Cancelled' ? 'Đã hủy' : 'Không thể hủy' }}</button> }
+                      </td>
+                    </tr>
+                  } @empty {
+                    <tr><td colspan="6" class="p-4 text-center text-xs text-stone-400">{{ orderMessage() }}</td></tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+        @case ('security') {
+          <section class="space-y-6 tab-content">
+            <div>
+              <h2 class="text-xl font-bold text-[#5a2d16] flex items-center"><i class="fa-solid fa-lock-open mr-2 text-sm text-[#82aac4]"></i> Thiết lập bảo mật tài khoản</h2>
+              <p class="text-xs text-stone-400 mt-1">Quản lý và bảo vệ thông tin mua sắm dụng cụ làm bánh của bạn.</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-stone-200/60 shadow-sm divide-y divide-stone-100">
+              <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="font-semibold text-stone-800 flex items-center"><i class="fa-solid fa-key text-xs mr-2 text-[#ccb186]"></i> Mật khẩu đăng nhập</div>
+                  <div class="text-sm text-stone-500">Nên cập nhật mật khẩu định kỳ để đảm bảo an toàn cho ví và đơn hàng.</div>
+                </div>
+                <button type="button" class="bg-[#F4EFE6] hover:bg-[#ccb186]/30 text-[#5a2d16] text-xs font-semibold px-4 py-2 rounded-xl transition border border-[#ccb186]/20 whitespace-nowrap" (click)="openModal('password')">Đổi mật khẩu</button>
+              </div>
+              <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="font-semibold text-stone-800 flex items-center">
+                    <i class="fa-solid fa-shield-circle-check text-xs mr-2 text-[#ccb186]"></i> Xác thực 2 yếu tố (2FA)
+                    <span class="ml-2 text-[10px] px-2 py-0.5 rounded-full font-medium" [class]="twoFactor() ? 'bg-emerald-100 text-emerald-700' : 'bg-stone-100 text-stone-500'">{{ twoFactor() ? 'Đang bật' : 'Đang tắt' }}</span>
+                  </div>
+                  <div class="text-sm text-stone-500">Mã OTP bảo mật sẽ gửi về SĐT <span class="font-medium text-stone-700">{{ maskedPhone() }}</span> khi đăng nhập thiết bị lạ.</div>
+                </div>
+                <button type="button" class="bg-stone-100 hover:bg-stone-200 text-stone-600 text-xs font-semibold px-4 py-2 rounded-xl transition whitespace-nowrap" (click)="twoFactor() ? openModal('2fa') : toggle2fa()">{{ twoFactor() ? 'Tắt xác thực' : 'Bật xác thực' }}</button>
+              </div>
+              <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1">
+                  <div class="font-semibold text-stone-800 flex items-center"><i class="fa-solid fa-display text-xs mr-2 text-[#ccb186]"></i> Quản lý thiết bị</div>
+                  <div class="text-sm text-stone-500">Kiểm tra các trình duyệt và thiết bị đang đăng nhập tài khoản BakeIt của bạn.</div>
+                </div>
+                <button type="button" class="bg-[#F4EFE6] hover:bg-[#ccb186]/30 text-[#5a2d16] text-xs font-semibold px-4 py-2 rounded-xl transition border border-[#ccb186]/20 whitespace-nowrap" (click)="openModal('devices')">Xem danh sách</button>
+              </div>
+            </div>
+          </section>
+        }
+      }
+    </div>
+  </main>
+
+  @if (modal(); as name) {
+    <div class="fixed inset-0 bg-black/50 z-[9999] flex items-center justify-center" (click)="backdrop($event)">
+      <div class="bg-white rounded-2xl w-full mx-4 p-6 shadow-xl space-y-4" [class]="name === '2fa' ? 'max-w-sm' : 'max-w-md'" role="dialog" aria-modal="true">
+        @switch (name) {
+          @case ('password') {
+            @let pw = password();
+            <div class="flex justify-between items-center border-b pb-3">
+              <h3 class="font-bold text-[#5a2d16] flex items-center"><i class="fa-solid fa-key mr-2"></i> Đổi mật khẩu</h3>
+              <button type="button" aria-label="Đóng" class="text-stone-400 hover:text-stone-600" (click)="modal.set(null)"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form class="space-y-3" (ngSubmit)="changePassword()">
+              <div><label for="cpCurrent" class="block text-xs font-medium text-stone-600 mb-1">Mật khẩu hiện tại</label><input type="password" id="cpCurrent" name="cpCurrent" [(ngModel)]="pw.current" required autocomplete="current-password" [class]="input" /></div>
+              <div><label for="cpNew" class="block text-xs font-medium text-stone-600 mb-1">Mật khẩu mới</label><input type="password" id="cpNew" name="cpNew" [(ngModel)]="pw.next" required autocomplete="new-password" [class]="input" /></div>
+              @if (modalError()) { <div role="alert" class="text-xs text-red-600">{{ modalError() }}</div> }
+              <div class="flex justify-end space-x-3 pt-2">
+                <button type="button" class="px-4 py-2 border border-stone-200 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-50" (click)="modal.set(null)">Hủy</button>
+                <button type="submit" class="px-4 py-2 bg-[#5a2d16] text-white rounded-xl text-xs font-semibold hover:bg-[#3d1e0e]">Lưu thay đổi</button>
+              </div>
+            </form>
+          }
+          @case ('2fa') {
+            <div class="text-center space-y-2">
+              <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-triangle-exclamation"></i></div>
+              <h3 class="font-bold text-stone-800">Xác nhận tắt bảo mật 2FA?</h3>
+              <p class="text-xs text-stone-500">Tài khoản sẽ giảm bớt một lớp bảo vệ an toàn đối với các đơn giao dịch.</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" class="px-4 py-2 border border-stone-200 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-50" (click)="modal.set(null)">Hủy bỏ</button>
+              <button type="button" class="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-semibold hover:bg-red-700" (click)="toggle2fa()">Đồng ý tắt</button>
+            </div>
+          }
+          @case ('devices') {
+            <div class="flex justify-between items-center border-b pb-3">
+              <h3 class="font-bold text-[#5a2d16] flex items-center"><i class="fa-solid fa-display mr-2"></i> Thiết bị đang đăng nhập</h3>
+              <button type="button" aria-label="Đóng" class="text-stone-400 hover:text-stone-600" (click)="modal.set(null)"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="flex items-center justify-between p-3 bg-emerald-50/50 rounded-xl border border-emerald-100">
+              <div class="flex items-center space-x-3">
+                <i class="fa-solid fa-laptop text-xl text-emerald-600"></i>
+                <div><div class="text-xs font-bold text-stone-800">Windows PC &bull; Chrome</div><div class="text-[10px] text-stone-400">TP. Hồ Chí Minh &bull; Hiện tại</div></div>
+              </div>
+              <span class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium">Online</span>
+            </div>
+            <div class="flex justify-end pt-2"><button type="button" class="px-4 py-2 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs font-semibold" (click)="modal.set(null)">Đóng</button></div>
+          }
+          @case ('cancel') {
+            <div class="flex justify-between items-center border-b pb-3">
+              <h3 class="font-bold text-[#5a2d16] flex items-center"><i class="fa-solid fa-ban mr-2"></i> Hủy đơn hàng</h3>
+              <button type="button" aria-label="Đóng" class="text-stone-400 hover:text-stone-600" (click)="modal.set(null)"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <form class="space-y-4" (ngSubmit)="confirmCancel()">
+              <div>
+                <div class="text-sm font-semibold text-stone-800">Chọn lý do hủy đơn</div>
+                <p class="text-xs text-stone-400 mt-1">Vui lòng chọn một lý do trước khi xác nhận hủy.</p>
+              </div>
+              <div class="space-y-2 text-sm text-stone-700">
+                @for (item of reasons; track item) { <label class="cancel-reason-option"><input type="radio" name="reason" [value]="item" [(ngModel)]="reason" /> {{ item }}</label> }
+              </div>
+              @if (modalError()) { <div role="alert" class="text-xs text-red-600">{{ modalError() }}</div> }
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                <button type="button" class="px-4 py-2 border border-stone-200 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-50" (click)="modal.set(null)">Không hủy</button>
+                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-xl text-xs font-semibold hover:bg-red-700">Xác nhận hủy đơn</button>
+              </div>
+            </form>
+          }
+        }
+      </div>
+    </div>
+  }
+</div>

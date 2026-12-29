@@ -1,0 +1,139 @@
+<div class="product-topbar">
+  <h1>Dashboard</h1>
+  <div class="topbar-spacer"></div>
+  <div class="search-box product-global-search">
+    <input type="search" [(ngModel)]="search" aria-label="Search recent orders" placeholder="Search orders, customers, products..." />
+    <i class="fa-solid fa-magnifying-glass"></i>
+  </div>
+  <admin-notification />
+</div>
+<div class="breadcrumb"><span>Home</span><i class="fa-solid fa-chevron-right"></i><strong>Dashboard</strong></div>
+
+@if (state() === 'error') {
+  <div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><h3>Cannot load dashboard data</h3><p>Please check that the API server is running.</p></div>
+}
+
+<section class="dashboard-layout">
+  <div class="dashboard-main-column">
+    <section class="dashboard-kpi-grid">
+      @for (kpi of kpis(); track kpi.label) {
+        <article class="dashboard-kpi-card">
+          <div class="dashboard-kpi-icon {{ kpi.color }}"><i class="fa-solid {{ kpi.icon }}"></i></div>
+          <div>
+            <p>{{ kpi.label }}</p>
+            <h2>{{ kpi.value }}</h2>
+            <span>@if (kpi.delta) { <span [class]="kpi.good ? 'dashboard-positive' : 'dashboard-negative'">{{ kpi.delta }}</span> } {{ kpi.note }}</span>
+          </div>
+        </article>
+      }
+    </section>
+
+    <section class="dashboard-panel sales-panel">
+      <div class="dashboard-panel-header">
+        <div><h2>Sales Analytics</h2><p>{{ summary().range }}</p></div>
+        <div class="dashboard-segmented">
+          <button type="button" [class.active]="mode() === 'monthly'" (click)="mode.set('monthly')">Monthly</button>
+          <button type="button" [class.active]="mode() === 'status'" (click)="mode.set('status')">Status</button>
+        </div>
+      </div>
+      <div class="sales-chart-wrap">
+        @if (mode() === 'monthly') {
+          <svg class="sales-chart" [attr.viewBox]="'0 0 ' + chartSize.width + ' ' + chartSize.height" role="img" aria-label="Monthly sales chart">
+            @for (line of chart().grid; track line.y) {
+              <line [attr.x1]="chartSize.left" [attr.y1]="line.y" [attr.x2]="chartSize.width - chartSize.right" [attr.y2]="line.y" class="chart-grid" />
+              <text x="4" [attr.y]="line.y + 4" class="chart-axis">{{ line.label }}</text>
+            }
+            @for (bar of chart().bars; track bar.key) {
+              <rect [attr.x]="bar.x" [attr.y]="bar.y" [attr.width]="chart().barWidth" [attr.height]="bar.height" rx="12" class="sales-bar"><title>{{ bar.title }}</title></rect>
+              <text [attr.x]="bar.center" [attr.y]="chartSize.height - 16" text-anchor="middle" class="chart-label">{{ bar.label }}</text>
+            }
+            <polyline [attr.points]="chart().line" class="sales-line" />
+            @for (bar of chart().bars; track bar.key) { <circle [attr.cx]="bar.center" [attr.cy]="bar.y" r="5" class="sales-dot" /> }
+          </svg>
+        } @else {
+          <div class="status-bar-chart">
+            @for (item of statusCounts(); track item.status) {
+              <div class="status-bar-row"><span>{{ item.status }}</span><div><i [style.width.%]="item.width"></i></div><strong>{{ item.count }}</strong></div>
+            }
+          </div>
+        }
+      </div>
+      <div class="sales-chart-summary">
+        <div class="dashboard-mini-insight"><div class="dashboard-mini-icon blue"><i class="fa-solid fa-chart-column"></i></div><div><strong>{{ summary().bestTitle }}</strong><span>{{ summary().best }}</span></div></div>
+        <div class="dashboard-mini-insight"><div class="dashboard-mini-icon gold"><i class="fa-solid fa-arrow-trend-up"></i></div><div><strong>{{ summary().trendTitle }}</strong><span>{{ summary().trend }}</span></div></div>
+      </div>
+    </section>
+
+    <section class="dashboard-panel">
+      <div class="dashboard-panel-header">
+        <div><h2>Recent Orders</h2><p>Latest order activity and fulfillment status</p></div>
+        <a class="secondary-btn product-action-btn" routerLink="/admin/orders">View all</a>
+      </div>
+      <div class="product-table-wrap dashboard-table-wrap">
+        <table class="product-table dashboard-table">
+          <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+          <tbody>
+            @for (order of recent(); track order.OrderID) {
+              <tr>
+                <td><strong>#{{ order.OrderID }}</strong><p>{{ order.Fulfillment.DeliveryStatus }}</p></td>
+                <td>{{ receiver(order) }}<p>{{ order.ReceiverPhone }}</p></td>
+                <td>{{ shortDate(order.OrderDate) }}</td>
+                <td>{{ vnd(totalOf(order)) }}</td>
+                <td><span class="product-status {{ statusClass(order.Payment.PaymentStatus) }}">{{ order.Payment.PaymentStatus }}</span></td>
+                <td><span class="product-status {{ statusClass(order.OrderStatus) }}">{{ order.OrderStatus }}</span></td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6"><div class="empty-state"><i class="fa-regular fa-folder-open"></i><h3>{{ state() === 'loading' ? 'Loading orders...' : 'No matching orders' }}</h3></div></td></tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <aside class="dashboard-side-column">
+    <section class="dashboard-panel dashboard-side-panel">
+      <div class="dashboard-panel-header compact"><h2>Customer Insights</h2></div>
+      <div class="insight-list">
+        <div class="insight-row"><div class="dashboard-mini-icon blue"><i class="fa-regular fa-user"></i></div><div><strong>New Customers</strong><span>This month</span></div><b>{{ number(insights().fresh) }}</b></div>
+        <div class="insight-row"><div class="dashboard-mini-icon gold"><i class="fa-solid fa-crown"></i></div><div><strong>VIP Customers</strong><span>High loyalty points</span></div><b>{{ number(insights().vip) }}</b></div>
+        <div class="insight-row"><div class="dashboard-mini-icon green"><i class="fa-solid fa-users"></i></div><div><strong>Total Customers</strong><span>All time</span></div><b>{{ number(customers().length) }}</b></div>
+      </div>
+      <div class="dashboard-divider"></div>
+      <div class="dashboard-subheader"><h3>Top Customers</h3><a routerLink="/admin/customers">View all</a></div>
+      <div class="top-customers-list">
+        @for (item of insights().top; track item.customer.CustomerID) {
+          <div class="top-customer-row">
+            <img [src]="avatarFor(item.customer.FullName)" alt="" />
+            <div><strong>{{ item.customer.FullName }}</strong><span>{{ item.count }} orders</span></div>
+            <b>{{ vnd(item.total, true) }}</b>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="dashboard-panel dashboard-side-panel">
+      <div class="dashboard-panel-header compact split"><h2>Stock Health</h2><strong>{{ stock().healthy }}%</strong></div>
+      <div class="dashboard-progress"><span [style.width.%]="stock().healthy"></span></div>
+      <p class="dashboard-muted">{{ stock().low }} low stock · {{ stock().out }} out of stock · {{ stock().expiring }} batches expiring soon</p>
+      <div class="stock-alert-list">
+        @for (item of stock().alerts; track item.id) {
+          <div class="stock-alert-row">
+            <div><strong>{{ item.name }}</strong><span>{{ item.quantity }} in stock · threshold {{ item.threshold }}</span></div>
+            <div class="mini-stock-bar"><i [style.width.%]="item.percent"></i></div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="dashboard-panel dashboard-side-panel">
+      <div class="dashboard-panel-header compact"><h2>Order Status</h2></div>
+      <div class="status-donut-wrap">
+        <div class="status-donut" [style.background]="donut()"></div>
+        <div class="status-legend">
+          @for (item of statusCounts(); track item.status) { <div><i [style.background]="item.color"></i><span>{{ item.status }}</span><b>{{ item.percent }}%</b></div> }
+        </div>
+      </div>
+    </section>
+  </aside>
+</section>

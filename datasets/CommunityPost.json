@@ -1,0 +1,29 @@
+[
+  {
+    "PostID": 1,
+    "CustomerID": 12,
+    "AdminID": null,
+    "ParentPostID": null,
+    "Content": "Can anyone recommend a good whipping cream for cheesecake?",
+    "CreatedAt": "2025-06-10 14:20:00",
+    "PostStatus": "Published"
+  },
+  {
+    "PostID": 2,
+    "CustomerID": null,
+    "AdminID": 1,
+    "ParentPostID": 1,
+    "Content": "Anchor Whipping Cream is one of our most recommended products.",
+    "CreatedAt": "2025-06-10 15:00:00",
+    "PostStatus": "Published"
+  },
+  {
+    "PostID": 3,
+    "CustomerID": 8,
+    "AdminID": null,
+    "ParentPostID": 1,
+    "Content": "I also use Elle & Vire. It works very well.",
+    "CreatedAt": "2025-06-10 15:30:00",
+    "PostStatus": "Published"
+  }
+]

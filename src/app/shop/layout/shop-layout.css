@@ -1,0 +1,415 @@
+/* ============================================================
+   BAKE IT! — HEADER DÙNG CHUNG (đồng bộ toàn site)
+   File này được global-layout.js nạp SAU CÙNG trên mọi trang,
+   để đảm bảo header trông giống hệt nhau dù đang ở trang nào,
+   không bị các CSS riêng của từng trang đè lên nữa.
+   ============================================================ */
+.site-header {
+    width: 100%;
+    background-color: #FFFFFF;
+    border-bottom: 1px solid #E6DEC9;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.header-top {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 112px;
+    border-bottom: 1px solid #F3EFE0;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.header-logo-link {
+    display: inline-flex;
+    align-items: center;
+}
+
+.header-logo-img {
+    height: 86px;
+    width: auto;
+    display: block;
+}
+
+.search-container { margin-left: 24px; flex: 1; display: flex; justify-content: center; }
+.search-input {
+    width: 560px;
+    max-width: 52vw;
+    height: 56px;
+    padding: 0 22px;
+    border-radius: 18px;
+    border: 2px solid #E6DEC9;
+    background: #FFFFFF;
+    color: #4A3321;
+    font-size: 18px;
+    box-sizing: border-box;
+    font-family: "Baloo 2", cursive;
+}
+.site-header,
+.site-header input,
+.site-header button,
+.site-header a {
+    font-family: "Baloo 2", cursive;
+}
+.search-input::placeholder {
+    font-family: "Baloo 2", cursive;
+    font-weight: 500;
+}
+.site-header.sans,
+.site-header.sans input,
+.site-header.sans button,
+.site-header.sans a,
+.site-header.sans .search-input,
+.site-header.sans .search-input::placeholder,
+.site-header.sans .account-menu-trigger,
+.site-header.sans .account-dropdown-menu a,
+.site-header.sans .account-logout-btn {
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.search-input:focus { outline: none; border-color: #A77B54; }
+
+.user-actions { display: flex; gap: 22px; align-items: center; }
+.cart-wrapper svg {
+    width: 32px;
+    height: 32px;
+    fill: #4A3321;
+}
+
+.site-navigation {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+    display: flex;
+    gap: 38px;
+    min-height: 64px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+.nav-tab {
+    font-size: 18px;
+    font-weight: 700;
+    color: #7A6655;
+    text-decoration: none;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    text-transform: uppercase;
+    transition: color 0.3s;
+}
+.nav-tab.active, .nav-tab:hover { color: #A77B54; }
+
+/* Dropdown menu Category — trước đây chỉ 2/9 trang có CSS này
+   nên menu bị "xổ tràn" luôn ra ngoài thay vì ẩn/hiện khi hover */
+.nav-item-dropdown { position: relative; display: flex; align-items: center; height: 100%; }
+.arrow-down { font-size: 13px; margin-left: 7px; }
+.dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #fff;
+    min-width: 220px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    border: 1px solid #E6DEC9;
+    border-radius: 8px;
+    display: none;
+    flex-direction: column;
+    z-index: 200;
+    padding: 8px 0;
+}
+.nav-item-dropdown:hover .dropdown-menu { display: flex; }
+.dropdown-menu a {
+    padding: 12px 22px;
+    color: #4a3329;
+    text-decoration: none;
+    font-size: 16px;
+    text-transform: none;
+    font-weight: 500;
+    transition: background 0.2s, color 0.2s;
+}
+.dropdown-menu a:hover { background: #FBF7F0; color: #A77B54; font-weight: bold; }
+
+.avatar-placeholder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    cursor: pointer;
+    border-radius: 50%;
+}
+.avatar-placeholder svg { width: 28px; height: 28px; fill: #4A3321; }
+
+.account-menu-wrapper {
+    position: relative;
+}
+
+.account-menu-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-family: "Baloo 2", cursive;
+}
+
+.account-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    min-width: 180px;
+    display: none;
+    flex-direction: column;
+    padding: 8px 0;
+    background: #fff;
+    border: 1px solid #E6DEC9;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    z-index: 250;
+}
+
+.account-menu-wrapper.open .account-dropdown-menu {
+    display: flex;
+}
+
+.account-dropdown-menu a,
+.account-logout-btn {
+    padding: 10px 16px;
+    color: #4a3329;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.account-logout-btn {
+    border: none;
+    background: transparent;
+    text-align: left;
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+.account-dropdown-menu a:hover,
+.account-logout-btn:hover {
+    background: #FBF7F0;
+    color: #A77B54;
+}
+
+@media (max-width: 768px) {
+    .search-container { display: none; }
+}
+
+/* Thiết lập chung cho toàn bộ vùng Footer */
+.site-footer {
+    background-color: #3e2720; /* Màu nâu đậm ấm cúng */
+    color: #fcf9f6;
+    padding: 60px 0 30px 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    border-top: 5px solid #a77b54; /* Đường viền màu vàng đồng */
+}
+
+/* Khung chứa chia theo Grid Layout - tỷ lệ vàng 4 cột */
+.footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+}
+
+/* Cột 1: Logo và giới thiệu */
+.footer-logo-img {
+    max-height: 55px;
+    width: auto;
+    object-fit: contain;
+    margin-bottom: 8px;
+}
+
+.footer-tagline {
+    margin: 0;
+    max-width: 360px;
+    color: #d7ccc8;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.footer-contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.footer-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+    color: #b0bec5;
+}
+
+.contact-icon {
+    color: #a77b54;
+    font-size: 14px;
+}
+
+/* Tiêu đề cho các cột (Có thanh gạch chân nhỏ) */
+.footer-column-title {
+    margin: 0 0 20px 0;
+    font-size: 16px;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    position: relative;
+    padding-bottom: 8px;
+}
+
+.footer-column-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 35px;
+    height: 2px;
+    background-color: #a77b54;
+}
+
+/* Danh sách link và hiệu ứng hover dịch chuyển nhẹ mượt mà */
+.footer-links-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.footer-link {
+    color: #d7ccc8;
+    text-decoration: none;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.footer-link:hover {
+    color: #ffcc80 !important; /* Đổi sang màu cam sữa */
+    padding-left: 6px; /* Hơi đẩy qua phải tạo cảm giác tương tác */
+}
+
+/* Cột mạng xã hội */
+.footer-social-text {
+    margin: 0 0 16px 0;
+    color: #d7ccc8;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.social-icons-group {
+    display: flex;
+    gap: 12px;
+}
+
+.icon-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-weight: bold;
+    font-size: 15px;
+    transition: all 0.3s ease;
+}
+
+.icon-circle:hover {
+    background: #a77b54 !important;
+    transform: translateY(-4px); /* Bay nhẹ lên trên khi hover */
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Dòng Copyright dưới đáy footer */
+.footer-copyright {
+    max-width: 1200px;
+    margin: 50px auto 0 auto;
+    padding: 25px 20px 0 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+    color: #b0bec5;
+    font-size: 13px;
+}
+
+.footer-copyright span {
+    color: #ffcc80;
+}
+
+/* Responsive cơ bản cho màn hình điện thoại nhỏ */
+@media (max-width: 768px) {
+    .footer-container {
+        grid-template-columns: 1fr; /* Co về 1 cột trên mobile */
+        gap: 30px;
+    }
+}
+.cart-wrapper {
+    position: relative;
+    display: inline-flex;
+    padding: 4px;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -1px;
+    right: -1px;
+    padding: 2px 6px;
+    border-radius: 50%;
+    background: #A77B54;
+    color: #fff;
+    font-size: 11px;
+}
+
+.account-name {
+    color: #5C3D2E;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.avatar-initial {
+    background: #5C3D2E;
+    color: #fff;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.shop-toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    z-index: 99999;
+    padding: 14px 28px;
+    border-radius: 30px;
+    background: #8CBA80;
+    box-shadow: 0 4px 15px rgba(140, 186, 128, 0.4);
+    color: #1a4012;
+    font-family: "Baloo 2", cursive;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-50%) translateY(20px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.shop-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
