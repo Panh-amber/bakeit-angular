@@ -1,6 +1,6 @@
 # Bake it! – Online Retail Management (Angular)
 
-Website bán nguyên liệu, dụng cụ làm bánh và trang quản trị cửa hàng, đồ án môn **Business Web Development**. Dự án được chuyển từ bản HTML/CSS/JavaScript thuần sang **Angular 22** (standalone component, signals, lazy loading).
+Website bán nguyên liệu, dụng cụ làm bánh và trang quản trị cửa hàng. Dự án được chuyển từ bản HTML/CSS/JavaScript thuần sang **Angular 22** (standalone component, signals, lazy loading).
 
 ## Chạy dự án
 
